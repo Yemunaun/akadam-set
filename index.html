@@ -6,13 +6,13 @@
   <meta name="theme-color" content="#dff3ff">
   <meta name="description" content="သရောဒယကျမ်းလာ အ က ဍ မ စက် — နာမည်အက္ခရာတွက်ချက်ခြင်း၊ ဖို/မ/နပုန်း၊ ရာသီထောက်ကြည့်ခြင်းနှင့် ယတြာချေခြင်း">
   <title>အ က ဍ မ စက်</title>
-  <link rel="stylesheet" href="style.css?v=1">
-  <script type="module" src="app.js?v=1"></script>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script type="module" src="app.js?v=2"></script>
 </head>
 <body>
   <header class="top">
     <div class="shell nav">
-      <a class="brand" href="#calc" id="brand-link">
+      <a class="brand" href="#calc">
         <span class="brand-mark" aria-hidden="true">✦</span>
         <span>အ က ဍ မ စက်</span>
         <span class="brand-sub">· သရောဒယ</span>
@@ -28,9 +28,10 @@
     </div>
 
     <nav class="mode-tabs" aria-label="အ က ဍ မ စက် မီနူး">
-      <button type="button" data-tab="calc" aria-pressed="true">တွက်ချက်ရန်</button>
-      <button type="button" data-tab="table" aria-pressed="false">ရာသီအက္ခရာ ဇယား</button>
-      <button type="button" data-tab="guide" aria-pressed="false">ကျမ်းပါလမ်းညွှန်</button>
+      <a href="#calc" data-tab="calc" aria-current="page">တွက်ချက်ရန်</a>
+      <a href="#results" data-tab="results">ရလဒ်</a>
+      <a href="#table" data-tab="table">ရာသီအက္ခရာဇယား</a>
+      <a href="#guide" data-tab="guide">ကျမ်းပါလမ်းညွှန်</a>
     </nav>
 
     <!-- TAB 1: CALCULATOR -->
@@ -61,6 +62,11 @@
         <p id="calc-error" class="error-msg" role="status"></p>
       </form>
 
+    </section>
+
+    <section id="panel-results" hidden>
+      <h2>တွက်ချက်မှု ရလဒ်</h2>
+      <p id="results-empty" class="hint" hidden>ရလဒ်ကြည့်ရန် <a href="#calc">နာမည်ထည့်ပြီး တွက်ချက်ပါ</a>။</p>
       <div id="calc-output" class="results-stack" aria-live="polite"></div>
     </section>
 

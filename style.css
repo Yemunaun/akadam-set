@@ -24,11 +24,10 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { touch-action: pan-x pan-y; }
 body {
   margin: 0;
   padding-bottom: calc(36px + env(safe-area-inset-bottom));
-  overflow-x: clip;
+  overflow-wrap: anywhere;
 }
 [hidden] { display: none !important; }
 a { color: inherit; text-decoration: none; }
@@ -118,11 +117,14 @@ h1, h2, h3, h4 { line-height: 1.55; }
 /* Mode tabs — exact MinAstro .suriya-reading-tabs */
 .mode-tabs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
   margin-block: 14px 18px;
 }
-.mode-tabs button {
+.mode-tabs a {
+  display: grid;
+  place-items: center;
+  text-align: center;
   min-height: 44px;
   padding: 8px 6px;
   border: 1px solid var(--line);
@@ -133,10 +135,10 @@ h1, h2, h3, h4 { line-height: 1.55; }
   font-size: .92rem;
   transition: background-color .15s ease, color .15s ease;
 }
-.mode-tabs button:hover {
+.mode-tabs a:hover {
   background: #e7f5fe;
 }
-.mode-tabs button[aria-pressed="true"] {
+.mode-tabs a[aria-current="page"] {
   background: var(--sky-accent);
   border-color: var(--sky-accent);
   color: #fff;
@@ -601,6 +603,9 @@ input:not([type="radio"]):not([type="checkbox"]), select {
   color: var(--muted);
 }
 
+.mobile-cell-label { display: none; }
+#results-empty a { text-decoration: underline; }
+
 /* Tables — exact MinAstro table styling */
 .table-scroll {
   overflow-x: auto;
@@ -811,7 +816,9 @@ input:not([type="radio"]):not([type="checkbox"]), select {
 
 @media (max-width: 670px) {
   .shell {
-    width: calc(100% - 24px);
+    width: auto;
+    margin-left: max(12px, env(safe-area-inset-left));
+    margin-right: max(12px, env(safe-area-inset-right));
   }
   .brand-sub {
     display: none;
@@ -821,9 +828,64 @@ input:not([type="radio"]):not([type="checkbox"]), select {
   .rashi-cards-grid {
     grid-template-columns: 1fr;
   }
-  .mode-tabs button {
+  .mode-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mode-tabs a {
     font-size: .84rem;
     padding: 8px 4px;
+  }
+  .wish-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .janma-submit {
+    grid-column: 1 / -1;
+  }
+  .overview-head > div,
+  .chakra-center {
+    min-width: 0;
+  }
+  .pill {
+    max-width: 100%;
+    white-space: normal;
+  }
+  .table-scroll {
+    overflow: visible;
+  }
+  .data-table[role="table"],
+  .data-table[role="table"] tbody {
+    display: block;
+  }
+  .data-table[role="table"] thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .data-table[role="table"] tbody tr {
+    display: block;
+    margin-bottom: 8px;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .data-table[role="table"] td {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 8px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 6px 8px;
+  }
+  .data-table[role="table"] td:last-child {
+    border-bottom: 0;
+  }
+  .mobile-cell-label {
+    display: block;
+    color: var(--sky-accent);
+    font-weight: 700;
   }
   .chakra-grid {
     grid-template-rows: repeat(4, minmax(74px, auto));

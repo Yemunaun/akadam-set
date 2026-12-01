@@ -384,6 +384,8 @@ function renderResults() {
     ${renderYatraSection(primary)}
   `;
 
+  labelTableCells(outputEl);
+
   // Bind click handlers for syllable override chips
   outputEl.querySelectorAll('[data-edit-which]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -581,8 +583,7 @@ function renderSavedDialog() {
       $('primary-name').value = state.primaryName;
       $('target-name').value = state.targetName;
       $('saved-dialog').close();
-      switchTab('calc');
-      renderResults();
+      showResults();
     });
   });
 
@@ -595,14 +596,47 @@ function renderSavedDialog() {
   });
 }
 
-// Tabs
-function switchTab(tabName) {
-  document.querySelectorAll('.mode-tabs button').forEach((btn) => {
-    btn.setAttribute('aria-pressed', btn.dataset.tab === tabName ? 'true' : 'false');
+function syncPage() {
+  const links = [...document.querySelectorAll('.mode-tabs a')];
+  const active = links.find((link) => link.hash === window.location.hash) || links[0];
+  for (const link of links) {
+    const selected = link === active;
+    if (selected) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+    $('panel-' + link.dataset.tab).hidden = !selected;
+  }
+  if (active.dataset.tab === 'results') {
+    $('results-empty').hidden = $('calc-output').hasChildNodes();
+  }
+}
+
+function showResults() {
+  renderResults();
+  if ($('calc-output').hasChildNodes()) window.location.hash = 'results';
+  syncPage();
+}
+
+// Make the column names available on each row for the phone layout.
+function labelTableCells(root) {
+  root.querySelectorAll('.data-table').forEach((table) => {
+    for (const [selector, role] of Object.entries({
+      table: 'table', thead: 'rowgroup', tbody: 'rowgroup', tr: 'row',
+      th: 'columnheader', td: 'cell',
+    })) {
+      const elements = selector === 'table' ? [table] : table.querySelectorAll(selector);
+      elements.forEach((element) => element.setAttribute('role', role));
+    }
+    const headers = [...table.tHead.rows[0].cells];
+    table.querySelectorAll('tbody td').forEach((cell) => {
+      const label = document.createElement('span');
+      label.className = 'mobile-cell-label';
+      label.setAttribute('aria-hidden', 'true');
+      label.textContent = headers[cell.cellIndex].textContent;
+      const value = document.createElement('span');
+      value.append(...cell.childNodes);
+      cell.append(label, value);
+    });
   });
-  $('panel-calc').hidden = tabName !== 'calc';
-  $('panel-table').hidden = tabName !== 'table';
-  $('panel-guide').hidden = tabName !== 'guide';
 }
 
 // Init
@@ -622,20 +656,16 @@ function init() {
       state.targetOverrides = {};
       $('primary-name').value = ex.primary;
       $('target-name').value = ex.target;
-      renderResults();
+      showResults();
     });
     exContainer.appendChild(btn);
   });
 
-  // Tab buttons
-  document.querySelectorAll('.mode-tabs button').forEach((btn) => {
-    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  window.addEventListener('hashchange', () => {
+    syncPage();
+    window.scrollTo(0, 0);
   });
-
-  $('brand-link').addEventListener('click', (e) => {
-    e.preventDefault();
-    switchTab('calc');
-  });
+  labelTableCells($('panel-guide'));
 
   // Form submit
   $('akdm-form').addEventListener('submit', (e) => {
@@ -646,7 +676,7 @@ function init() {
     if (newTarget !== state.targetName) state.targetOverrides = {};
     state.primaryName = newPrimary;
     state.targetName = newTarget;
-    renderResults();
+    showResults();
   });
 
   $('save-btn').addEventListener('click', () => {
@@ -682,6 +712,7 @@ function init() {
   state.primaryName = 'မင်းနိုင်';
   $('primary-name').value = 'မင်းနိုင်';
   renderResults();
+  syncPage();
 }
 
 document.addEventListener('DOMContentLoaded', init);
